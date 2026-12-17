@@ -1,0 +1,32 @@
+name: Publish Scheduled Instagram Reels
+
+on:
+  schedule:
+    # 8:30 AM IST (03:00 UTC), 4:00 PM IST (10:30 UTC), 7:30 PM IST (14:00 UTC)
+    - cron: '0 3 * * *'
+    - cron: '30 10 * * *'
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Instagram Graph API Publisher
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+        run: python publish.py
+      - name: Commit updated schedule.json
+        run: |
+          git config user.name "IITMkaCR Bot"
+          git config user.email "bot@iitm-ka-cr.local"
+          git add schedule.json
+          git diff --staged --quiet || (git commit -m "chore: mark published IG slots" && git push)
